@@ -1,0 +1,50 @@
+{
+  "name": "mack",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "vite --host --open",
+    "build": "tsc --noEmit && vite build",
+    "start": "bini-server",
+    "preview": "vite preview --host --open",
+    "deploy": "bini-deploy",
+    "clean": "npx create-bini-app clean",
+    "upgrade": "npx create-bini-app upgrade",
+    "type-check": "tsc --noEmit",
+    "lint": "oxlint src",
+    "format": "oxfmt src",
+    "check": "oxlint src && oxfmt src && tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/outfit": "^6.0.0",
+    "bini-env": "latest",
+    "bini-router": "latest",
+    "bini-server": "latest",
+    "hono": "latest",
+    "lenis": "^1.3.32",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-snowfall": "^2.4.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "latest",
+    "bini-deploy": "latest",
+    "bini-overlay": "latest",
+    "bini-ssg": "latest",
+    "oxfmt": "latest",
+    "oxlint": "latest",
+    "tailwindcss": "latest",
+    "typescript": "latest",
+    "vite": "latest"
+  }
+}
