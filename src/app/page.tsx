@@ -677,7 +677,7 @@ export default function Page() {
         speed={[0.5, 1.5]}
         wind={[-0.5, 1.0]}
         radius={[0.8, 2.5]}
-        style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", pointerEvents: "none", zIndex: 60 }}
+        style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", pointerEvents: "none", zIndex: 1 }}
       />
 
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between gap-3 border-b border-white/10 bg-black px-[5vw] pb-2.5 pt-[calc(10px+env(safe-area-inset-top,0px))]">
@@ -699,14 +699,22 @@ export default function Page() {
       <div id="top" />
 
       <div id="track" ref={trackRef} className="h-[300vh]">
-        <div id="stage" className="sticky top-0 grid h-svh grid-rows-[1fr_auto] overflow-hidden bg-black pt-16 min-[860px]:grid-cols-[minmax(320px,42%)_1fr] min-[860px]:grid-rows-[1fr]">
+        <div id="stage" className="sticky top-0 z-2 grid h-svh grid-rows-[1fr_auto] overflow-hidden bg-black pt-16 min-[860px]:grid-cols-[minmax(320px,42%)_1fr] min-[860px]:grid-rows-[1fr]">
+          <Snowfall
+            color="#ffffff"
+            snowflakeCount={120}
+            speed={[0.5, 1.5]}
+            wind={[-0.5, 1.0]}
+            radius={[0.8, 2.5]}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
+          />
           <div className="relative min-h-0 min-[860px]:order-2">
             <canvas
               ref={canvasRef}
               width={640}
               height={640}
               aria-label="A gift box filling with chocolates"
-              className="absolute inset-0 h-full w-full object-contain mix-blend-screen transform-[translateZ(0)] will-change-transform"
+              className="absolute inset-0 h-full w-full object-contain mask-[radial-gradient(closest-side,#000_85%,transparent)] transform-[translateZ(0)] will-change-transform"
             />
           </div>
 
@@ -717,62 +725,64 @@ export default function Page() {
             </div>
 
             <div ref={buyRef} className="hidden">
-              <div className="flex items-center justify-between text-[17px] font-bold">
-                <span>{box.name} box</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00876c] px-3 py-0.75 text-xs text-white">
-                  <TruckIcon />
-                  Free delivery
-                </span>
-              </div>
+              <div className="mx-auto max-w-105 rounded-3xl border border-white/10 bg-[#121214] p-4 text-left min-[860px]:mx-0 min-[860px]:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-serif text-2xl italic text-white">{box.name} box</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00876c] px-3 py-1 text-xs font-bold text-white">
+                    <TruckIcon />
+                    Free delivery
+                  </span>
+                </div>
 
-              <div className="mb-2.5 mt-1 flex flex-col items-center gap-0.5 min-[860px]:items-start">
-                <b className="text-[clamp(36px,10vw,52px)] font-extrabold leading-[1.05] tracking-[-0.02em] text-white">
-                  {rs(box.price)}
-                </b>
-                <s className="text-[17px] text-[#e11b22]">{rs(box.was)}</s>
-              </div>
+                <div className="mt-2 flex flex-wrap items-baseline gap-x-3">
+                  <b className="text-[clamp(34px,9vw,50px)] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-white">
+                    {rs(box.price)}
+                  </b>
+                  <s className="text-[15px] text-white/50">{rs(box.was)}</s>
+                </div>
+                <p className="mt-1 text-sm font-bold text-[#e9b949]">You save {rs(box.was - box.price)}</p>
 
-              <div role="group" aria-label="Choose a box size" className="mb-3 grid grid-cols-3 gap-2 min-[860px]:justify-start">
-                {BOXES.map((b, i) => {
-                  const pressed = i === boxIndex;
-                  return (
+                <div role="group" aria-label="Choose a box size" className="my-4 grid grid-cols-3 gap-2.5">
+                  {BOXES.map((b, i) => (
                     <button
                       key={b.name}
                       type="button"
-                      aria-pressed={pressed}
+                      aria-pressed={i === boxIndex}
                       onClick={() => setBoxIndex(i)}
-                      className={[
-                        "cursor-pointer rounded-xl border px-1 py-1.75 font-sans leading-[1.2] transition-colors",
-                        pressed
-                          ? "border-white bg-white text-black"
-                          : "border-white/10 bg-[#121214] text-white hover:border-white/25",
-                      ].join(" ")}
+                      className={`cursor-pointer rounded-full border py-2.5 text-sm font-bold transition-colors ${
+                        i === boxIndex ? "border-[#fff6e6] bg-[#fff6e6] text-black" : "border-white/20 text-white/80 hover:border-white/50"
+                      }`}
                     >
-                      <span className="block text-[11px] font-light opacity-75">{b.name}</span>
-                      <strong className="text-[15px]">{b.price.toLocaleString("en-US")}</strong>
+                      {b.name}
                     </button>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
 
-              <a
-                href={wa(`Hi The Mack, I want the ${rs(box.price)} gift box.`)}
-                className="mx-auto block w-full max-w-105 rounded-full bg-[#e11b22] px-6 py-2.5 text-center font-bold text-white transition-transform duration-200 hover:-translate-y-0.5 min-[860px]:mx-0"
-              >
-                Order this gift box
-              </a>
+                <a
+                  href={wa(`Hi The Mack, I want the ${box.name} gift box (${rs(box.price)}).`)}
+                  className="block w-full rounded-full bg-[#e11b22] px-6 py-3 text-center font-bold text-white transition-transform duration-200 hover:-translate-y-0.5"
+                >
+                  Order this gift box
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <section id="hampers" className="w-full scroll-mt-10 bg-[#c40f17]">
-        <div className="mx-auto max-w-7xl px-[3vw] py-24">
-          <h2 className="mb-9 text-[clamp(34px,6vw,64px)] font-extrabold leading-[1.05] tracking-[-0.02em]">
-            Gift box hampers
-          </h2>
+      <section id="hampers" className="w-full scroll-mt-10 bg-[#c40f17] text-white">
+        <div className="relative z-2 mx-auto max-w-6xl px-[4vw] py-24">
+          <div className="mb-10 text-center">
+            <h2 className="text-[clamp(34px,6vw,64px)] font-extrabold leading-[1.05] tracking-[-0.02em]">
+              Gift box hampers
+            </h2>
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#00876c] px-4 py-1.5 text-sm font-bold">
+              <TruckIcon />
+              Free delivery on every hamper
+            </p>
+          </div>
 
-          <div className="grid grid-cols-3 gap-[clamp(8px,2vw,24px)] max-sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-[clamp(10px,2vw,28px)] md:grid-cols-3">
             {BOXES.map((b, i) => (
               <div
                 key={b.name}
@@ -786,52 +796,48 @@ export default function Page() {
                   if (e.pointerType === "mouse") setHovered(null);
                 }}
                 style={{ transitionDelay: `${(i % 3) * 90}ms` }}
-                className={[
-                  "relative rounded-2xl border border-white/10 bg-black pb-3.5 text-center",
-                  "transition-[opacity,transform,border-color,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                  "hover:border-[#e11b22]",
-                  revealed[i] ? "translate-y-0 scale-100 opacity-100" : "translate-y-8 scale-[0.96] opacity-0",
-                ].join(" ")}
+                className={`flex flex-col rounded-3xl bg-[#fff6e6] p-2 text-center text-black shadow-xl transition-[opacity,transform] duration-700 ${
+                  revealed[i] ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+                }`}
               >
-                <span className="absolute left-0 top-0 z-1 inline-flex items-center gap-1 rounded-br-xl bg-[#00876c] px-2.25 py-1.25 text-[clamp(10px,2.6vw,13px)] font-bold text-white">
-                  <TruckIcon />
-                  Free delivery
-                </span>
-
-                <img
-                  src={hovered === i ? BOX_IMG : FRAMES[FRAME_COUNT - 1]}
-                  alt={`Gift box ${b.name}`}
-                  onClick={() => {
-                    if (!window.matchMedia("(hover:hover)").matches) {
-                      setHovered((prev) => (prev === i ? null : i));
-                    }
-                  }}
-                  style={{ padding: `${(5 - i) * 3.5}%` }}
-                  className="mx-auto w-full cursor-pointer object-contain"
-                />
-
-                <div className="p-2.5">
-                  <span className="block text-sm font-bold text-[#ff5a60]">{b.name} box</span>
-                  <div className="flex flex-col items-center gap-0.5">
-                    <b className="text-[clamp(20px,5.5vw,28px)] font-extrabold text-white">{rs(b.price)}</b>
-                    <s className="text-[13px] text-[#e11b22]">{rs(b.was)}</s>
-                  </div>
+                <div className="relative aspect-square overflow-hidden rounded-2xl bg-black">
+                  <img
+                    src={hovered === i ? BOX_IMG : FRAMES[FRAME_COUNT - 1]}
+                    alt={`Gift box ${b.name}`}
+                    onClick={() => {
+                      if (!window.matchMedia("(hover:hover)").matches) {
+                        setHovered((prev) => (prev === i ? null : i));
+                      }
+                    }}
+                    style={{ padding: `${(5 - i) * 3.5}%` }}
+                    className="h-full w-full cursor-pointer object-contain"
+                  />
+                  <span className="absolute right-2 top-2 rounded-full bg-[#e9b949] px-2.5 py-1 text-[11px] font-extrabold text-black">
+                    Save {rs(b.was - b.price)}
+                  </span>
                 </div>
 
-                <a
-                  href={wa(`Hi The Mack, I want the ${rs(b.price)} gift box.`)}
-                  className="inline-block rounded-full bg-[#e11b22] px-4.5 py-1.5 text-sm font-bold text-white transition-transform duration-200 hover:-translate-y-0.5"
-                >
-                  Order now
-                </a>
+                <div className="flex flex-1 flex-col items-center px-1 pb-2 pt-3">
+                  <h3 className="font-serif text-xl italic">{b.name}</h3>
+                  <b className="text-[clamp(20px,5vw,30px)] font-extrabold leading-tight tabular-nums">
+                    {rs(b.price)}
+                  </b>
+                  <s className="text-[13px] text-black/50">{rs(b.was)}</s>
+                  <a
+                    href={wa(`Hi The Mack, I want the ${b.name} gift box (${rs(b.price)}).`)}
+                    className="mt-3 block w-full rounded-full bg-[#e11b22] py-2.5 text-sm font-bold text-white transition-colors hover:bg-black"
+                  >
+                    Order now
+                  </a>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="order" className="w-full scroll-mt-10 bg-[#8f0a11] text-white">
-        <div className="mx-auto max-w-6xl px-[5vw] py-20">
+      <section id="order" className="w-full scroll-mt-10 bg-black text-white">
+        <div className="relative z-2 mx-auto max-w-6xl px-[5vw] py-20">
           <h2 className="text-[clamp(34px,6vw,64px)] font-extrabold leading-[1.05] tracking-[-0.02em]">
             Pack your own box
           </h2>
@@ -875,8 +881,8 @@ export default function Page() {
                 {/* ribbon through the punched hole */}
                 <span aria-hidden="true" className="absolute -top-6 left-1/2 z-10 h-12 w-1 -translate-x-1/2 rounded-full bg-[#e9b949]" />
                 <div className="rounded-b-2xl bg-[#fff6e6] px-5 pb-5 pt-14 text-black [clip-path:polygon(18%_0,82%_0,100%_56px,100%_100%,0_100%,0_56px)]">
-                <span aria-hidden="true" className="absolute left-1/2 top-4 h-5 w-5 -translate-x-1/2 rounded-full border-4 border-[#e9b949] bg-[#8f0a11]" />
-                <h3 className="text-center font-serif text-2xl italic">Your gift tag</h3>
+                <span aria-hidden="true" className="absolute left-1/2 top-4 h-5 w-5 -translate-x-1/2 rounded-full border-4 border-[#e9b949] bg-black" />
+                <h3 className="text-center font-serif text-2xl italic">Price Tag</h3>
                 {cartCount === 0 ? (
                   <p className="mt-2 text-sm text-black/60">Add a chocolate to start your list.</p>
                 ) : (
@@ -914,7 +920,7 @@ export default function Page() {
                 return (
                   <li
                     key={c.name}
-                    className={`flex items-center gap-3 rounded-full p-2 pr-3 transition-colors ${qty ? "bg-black" : "bg-black/30"}`}
+                    className={`flex items-center gap-3 rounded-full p-2 pr-3 transition-colors ${qty ? "bg-[#2a2a2a]" : "bg-[#151515]"}`}
                   >
                     <img
                       ref={(el) => {
@@ -960,7 +966,7 @@ export default function Page() {
       </section>
 
       <footer id="visit" className="w-full scroll-mt-10 bg-[#c40f17]">
-        <div className="mx-auto max-w-275 px-[5vw] py-24 text-center">
+        <div className="relative z-2 mx-auto max-w-275 px-[5vw] py-24 text-center">
           <h2 className="mb-9 text-[clamp(34px,6vw,64px)] font-extrabold leading-[1.05] tracking-[-0.02em]">
             Visit us in Matara
           </h2>
